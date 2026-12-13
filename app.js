@@ -1,3 +1,4 @@
+import "./vendor/media-chrome.js";
 import * as pdfjsLib from "./vendor/pdfjs/pdf.min.mjs";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = "./vendor/pdfjs/pdf.worker.min.mjs";
@@ -96,8 +97,6 @@ const pdfFullscreen = document.getElementById("pdf-fullscreen");
 const pdfResumeBadge = document.getElementById("pdf-resume-badge");
 
 const videoPlayer = document.getElementById("video-player");
-const videoSpeed = document.getElementById("video-speed");
-const videoPip = document.getElementById("video-pip");
 const videoResumeBadge = document.getElementById("video-resume-badge");
 
 // Theme toggle
@@ -367,7 +366,6 @@ function loadVideo(videoInfo) {
   const savedRate = Number(safeStorage.get(`${STORAGE_PREFIX}:video-rate`));
   if (savedRate >= 0.5 && savedRate <= 2.5) {
     videoPlayer.playbackRate = savedRate;
-    videoSpeed.value = String(savedRate);
   }
 
   const onMeta = () => {
@@ -411,19 +409,11 @@ videoPlayer.addEventListener("ended", () => {
 });
 window.addEventListener("pagehide", () => saveVideoProgress(true));
 
-videoSpeed?.addEventListener("change", () => {
-  const rate = Number(videoSpeed.value) || 1;
-  videoPlayer.playbackRate = rate;
-  safeStorage.set(`${STORAGE_PREFIX}:video-rate`, String(rate));
+videoPlayer.addEventListener("ratechange", () => {
+  if (videoPlayer.playbackRate >= 0.5 && videoPlayer.playbackRate <= 2.5) {
+    safeStorage.set(`${STORAGE_PREFIX}:video-rate`, String(videoPlayer.playbackRate));
+  }
 });
-
-if (videoPip && document.pictureInPictureEnabled && typeof videoPlayer.requestPictureInPicture === "function") {
-  videoPip.hidden = false;
-  videoPip.addEventListener("click", () => {
-    if (document.pictureInPictureElement === videoPlayer) document.exitPictureInPicture?.();
-    else videoPlayer.requestPictureInPicture?.();
-  });
-}
 
 // PDF controls
 pdfPrev.addEventListener("click", () => {

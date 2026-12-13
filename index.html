@@ -136,7 +136,7 @@
         </div>
       </section>
 
-      <!-- Integrated Video Player -->
+      <!-- Integrated Video Player (Media Chrome) -->
       <section id="video-section" hidden class="flex flex-col gap-3">
         <div class="rounded-xl border surface overflow-hidden shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b elevated">
@@ -144,21 +144,24 @@
               <span class="text-xs font-semibold uppercase tracking-wider">Video Player</span>
               <span id="video-resume-badge" hidden class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium btn-accent tabular-nums"></span>
             </div>
-            <div class="flex items-center gap-2">
-              <label class="inline-flex items-center gap-1.5 text-xs">
-                <span class="text-muted">Speed</span>
-                <select id="video-speed" class="min-h-9 rounded-lg border surface px-2 text-xs font-medium">
-                  <option value="0.75">0.75x</option>
-                  <option value="1" selected>1x</option>
-                  <option value="1.25">1.25x</option>
-                  <option value="1.5">1.5x</option>
-                  <option value="2">2x</option>
-                </select>
-              </label>
-              <button id="video-pip" type="button" hidden class="min-h-9 rounded-lg border surface px-2.5 text-xs font-medium cursor-pointer">PiP</button>
-            </div>
+            <span class="text-xs text-muted">10s skip &middot; Speed &middot; PiP &middot; Fullscreen</span>
           </div>
-          <video id="video-player" controls playsinline preload="metadata" class="block w-full aspect-video bg-black max-h-[75dvh]"></video>
+          <media-controller class="block w-full aspect-video max-h-[75dvh] bg-black" style="--media-primary-color: #ffffff; --media-secondary-color: rgba(15, 23, 42, 0.85); --media-control-background: rgba(9, 9, 11, 0.72); --media-control-hover-background: rgba(24, 24, 27, 0.9);">
+            <video id="video-player" slot="media" playsinline preload="metadata"></video>
+            <media-loading-indicator slot="centered-chrome" noautohide></media-loading-indicator>
+            <media-control-bar>
+              <media-play-button></media-play-button>
+              <media-seek-backward-button seekoffset="10"></media-seek-backward-button>
+              <media-seek-forward-button seekoffset="10"></media-seek-forward-button>
+              <media-mute-button></media-mute-button>
+              <media-volume-range class="hidden sm:inline-flex"></media-volume-range>
+              <media-time-display showduration></media-time-display>
+              <media-time-range></media-time-range>
+              <media-playback-rate-button></media-playback-rate-button>
+              <media-pip-button></media-pip-button>
+              <media-fullscreen-button></media-fullscreen-button>
+            </media-control-bar>
+          </media-controller>
         </div>
       </section>
     </main>

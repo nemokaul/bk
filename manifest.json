@@ -1,0 +1,165 @@
+{
+  "generatedAt": "2026-12-13T22:09:05.438Z",
+  "collections": [
+    "General",
+    "node playbooks",
+    "react playbooks"
+  ],
+  "items": [
+    {
+      "id": "outreach-playbook-pdf/outreach-playbook",
+      "title": "outreach playbook",
+      "collection": "General",
+      "pdf": {
+        "path": "content/outreach-playbook.pdf",
+        "size": 130512,
+        "filename": "outreach-playbook.pdf"
+      }
+    },
+    {
+      "id": "node-playbooks/nodejs_backend_interview_playbook",
+      "title": "Node.js Backend Interview Playbook",
+      "collection": "node playbooks",
+      "pdf": {
+        "path": "content/node-playbooks/Nodejs_Backend_Interview_Playbook.pdf",
+        "size": 140204,
+        "filename": "Nodejs_Backend_Interview_Playbook.pdf"
+      }
+    },
+    {
+      "id": "node-playbooks/vol1-foundations",
+      "title": "Vol 1 foundations",
+      "collection": "node playbooks",
+      "video": {
+        "path": "content/node-playbooks/videos/vol1-foundations.mp4",
+        "size": 31396572,
+        "filename": "vol1-foundations.mp4"
+      },
+      "pdf": {
+        "path": "content/node-playbooks/vol1-foundations.pdf",
+        "size": 240178,
+        "filename": "vol1-foundations.pdf"
+      }
+    },
+    {
+      "id": "node-playbooks/vol2-data-auth-testing",
+      "title": "Vol 2 data auth testing",
+      "collection": "node playbooks",
+      "video": {
+        "path": "content/node-playbooks/videos/vol2-data-auth-testing.mp4",
+        "size": 34381899,
+        "filename": "vol2-data-auth-testing.mp4"
+      },
+      "pdf": {
+        "path": "content/node-playbooks/vol2-data-auth-testing.pdf",
+        "size": 202522,
+        "filename": "vol2-data-auth-testing.pdf"
+      }
+    },
+    {
+      "id": "node-playbooks/vol3-systems-scale",
+      "title": "Vol 3 systems scale",
+      "collection": "node playbooks",
+      "video": {
+        "path": "content/node-playbooks/videos/vol3-systems-scale.mp4",
+        "size": 36033581,
+        "filename": "vol3-systems-scale.mp4"
+      },
+      "pdf": {
+        "path": "content/node-playbooks/vol3-systems-scale.pdf",
+        "size": 176476,
+        "filename": "vol3-systems-scale.pdf"
+      }
+    },
+    {
+      "id": "node-playbooks/vol4-ship-and-interview",
+      "title": "Vol 4 ship and interview",
+      "collection": "node playbooks",
+      "video": {
+        "path": "content/node-playbooks/videos/vol4-ship-and-interview.mp4",
+        "size": 36250585,
+        "filename": "vol4-ship-and-interview.mp4"
+      },
+      "pdf": {
+        "path": "content/node-playbooks/vol4-ship-and-interview.pdf",
+        "size": 170260,
+        "filename": "vol4-ship-and-interview.pdf"
+      }
+    },
+    {
+      "id": "react-playbooks/playbook_vol1_js_ts_react_foundations",
+      "title": "Playbook Vol 1 JS TS React Foundations",
+      "collection": "react playbooks",
+      "pdf": {
+        "path": "content/react-playbooks/Playbook_Vol1_JS_TS_React_Foundations.pdf",
+        "size": 115584,
+        "filename": "Playbook_Vol1_JS_TS_React_Foundations.pdf"
+      },
+      "video": {
+        "path": "content/react-playbooks/videos/Playbook_Vol1_JS_TS_React_Foundations.mp4",
+        "size": 30849925,
+        "filename": "Playbook_Vol1_JS_TS_React_Foundations.mp4"
+      }
+    },
+    {
+      "id": "react-playbooks/playbook_vol2_hooks_state_forms",
+      "title": "Playbook Vol 2 Hooks State Forms",
+      "collection": "react playbooks",
+      "pdf": {
+        "path": "content/react-playbooks/Playbook_Vol2_Hooks_State_Forms.pdf",
+        "size": 102478,
+        "filename": "Playbook_Vol2_Hooks_State_Forms.pdf"
+      },
+      "video": {
+        "path": "content/react-playbooks/videos/Playbook_Vol2_Hooks_State_Forms.mp4",
+        "size": 38800114,
+        "filename": "Playbook_Vol2_Hooks_State_Forms.mp4"
+      }
+    },
+    {
+      "id": "react-playbooks/playbook_vol3_data_styling_rsc_arch",
+      "title": "Playbook Vol 3 Data Styling RSC Arch",
+      "collection": "react playbooks",
+      "pdf": {
+        "path": "content/react-playbooks/Playbook_Vol3_Data_Styling_RSC_Arch.pdf",
+        "size": 100735,
+        "filename": "Playbook_Vol3_Data_Styling_RSC_Arch.pdf"
+      },
+      "video": {
+        "path": "content/react-playbooks/videos/Playbook_Vol3_Data_Styling_RSC_Arch.mp4",
+        "size": 36779120,
+        "filename": "Playbook_Vol3_Data_Styling_RSC_Arch.mp4"
+      }
+    },
+    {
+      "id": "react-playbooks/playbook_vol4_perf_security_testing_sysdesign",
+      "title": "Playbook Vol 4 Perf Security Testing SysDesign",
+      "collection": "react playbooks",
+      "pdf": {
+        "path": "content/react-playbooks/Playbook_Vol4_Perf_Security_Testing_SysDesign.pdf",
+        "size": 92189,
+        "filename": "Playbook_Vol4_Perf_Security_Testing_SysDesign.pdf"
+      },
+      "video": {
+        "path": "content/react-playbooks/videos/Playbook_Vol4_Perf_Security_Testing_SysDesign.mp4",
+        "size": 33300266,
+        "filename": "Playbook_Vol4_Perf_Security_Testing_SysDesign.mp4"
+      }
+    },
+    {
+      "id": "react-playbooks/react_fe_interview_playbook",
+      "title": "React FE Interview Playbook",
+      "collection": "react playbooks",
+      "pdf": {
+        "path": "content/react-playbooks/React_FE_Interview_Playbook.pdf",
+        "size": 141557,
+        "filename": "React_FE_Interview_Playbook.pdf"
+      }
+    }
+  ],
+  "stats": {
+    "totalItems": 11,
+    "pdfCount": 11,
+    "videoCount": 8
+  }
+}

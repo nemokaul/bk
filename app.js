@@ -95,6 +95,8 @@ const pdfZoomFit = document.getElementById("pdf-zoom-fit");
 const pdfZoomLabel = document.getElementById("pdf-zoom-label");
 const pdfFullscreen = document.getElementById("pdf-fullscreen");
 const pdfResumeBadge = document.getElementById("pdf-resume-badge");
+const pdfProgressBar = document.getElementById("pdf-progress-bar");
+const pdfNightToggle = document.getElementById("pdf-night-toggle");
 
 const videoPlayer = document.getElementById("video-player");
 const videoResumeBadge = document.getElementById("video-resume-badge");
@@ -312,6 +314,9 @@ async function renderPdfPage(num) {
     pdfPageInput.value = String(num);
     pdfPrev.disabled = num <= 1;
     pdfNext.disabled = num >= pdfDoc.numPages;
+    if (pdfProgressBar && pdfDoc.numPages > 0) {
+      pdfProgressBar.style.width = `${((num / pdfDoc.numPages) * 100).toFixed(1)}%`;
+    }
 
     if (activeItem?.pdf) {
       safeStorage.set(
@@ -451,6 +456,41 @@ pdfFullscreen.addEventListener("click", () => {
   if (document.fullscreenElement === pdfSection) document.exitFullscreen?.();
   else pdfSection.requestFullscreen?.();
 });
+
+// Night Paper mode toggle (dim/invert bright PDF pages in dark mode)
+const NIGHT_PAPER_KEY = `${STORAGE_PREFIX}:pdf-night-paper`;
+const applyNightPaper = (enabled) => {
+  pdfCanvas.classList.toggle("pdf-night-paper", enabled);
+  if (pdfNightToggle) {
+    pdfNightToggle.setAttribute("aria-pressed", enabled ? "true" : "false");
+    pdfNightToggle.classList.toggle("btn-accent", enabled);
+  }
+};
+applyNightPaper(safeStorage.get(NIGHT_PAPER_KEY) === "1");
+pdfNightToggle?.addEventListener("click", () => {
+  const next = !pdfCanvas.classList.contains("pdf-night-paper");
+  safeStorage.set(NIGHT_PAPER_KEY, next ? "1" : "0");
+  applyNightPaper(next);
+});
+
+// Touch swipe navigation on mobile PDF stage (when not zoomed horizontally)
+let touchStartX = 0;
+let touchStartY = 0;
+pdfCanvasWrap?.addEventListener("touchstart", (e) => {
+  if (e.touches.length !== 1) return;
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
+pdfCanvasWrap?.addEventListener("touchend", (e) => {
+  if (e.changedTouches.length !== 1 || !pdfDoc) return;
+  if (pdfCanvasWrap.scrollWidth > pdfCanvasWrap.clientWidth + 8) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    if (dx < 0 && pdfPageNum < pdfDoc.numPages) renderPdfPage(pdfPageNum + 1);
+    else if (dx > 0 && pdfPageNum > 1) renderPdfPage(pdfPageNum - 1);
+  }
+}, { passive: true });
 
 window.addEventListener("resize", () => {
   if (activeMode === "pdf" && pdfZoom === "fit" && pdfDoc) {

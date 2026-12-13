@@ -102,35 +102,45 @@
       </section>
 
       <!-- Integrated PDF.js Viewer -->
-      <section id="pdf-section" hidden class="flex flex-col gap-3 flex-1">
-        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border surface px-3 py-2">
+      <section id="pdf-section" hidden class="flex flex-col flex-1 rounded-xl border surface overflow-hidden shadow-sm">
+        <div class="h-0.5 w-full elevated overflow-hidden" aria-hidden="true">
+          <div id="pdf-progress-bar" class="h-full w-0 transition-[width] duration-200" style="background-color: var(--accent);"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b elevated backdrop-blur-md">
           <div class="flex items-center gap-1.5 tabular-nums">
-            <button id="pdf-prev" type="button" aria-label="Previous page" class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border elevated px-2.5 text-sm font-medium cursor-pointer disabled:opacity-40">
-              &larr;
+            <button id="pdf-prev" type="button" aria-label="Previous page" title="Previous page (Left Arrow)" class="inline-flex size-9 sm:size-10 items-center justify-center rounded-lg border surface hover:opacity-80 cursor-pointer disabled:opacity-35 transition">
+              <svg class="size-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
             </button>
-            <div class="flex items-center gap-1 text-sm">
+            <div class="flex items-center gap-1.5 px-1.5 text-xs sm:text-sm">
               <label for="pdf-page-input" class="sr-only">Page number</label>
-              <input id="pdf-page-input" type="number" min="1" value="1" class="w-14 min-h-10 rounded-lg border elevated px-2 text-center text-sm font-medium" />
+              <input id="pdf-page-input" type="number" min="1" value="1" class="w-12 sm:w-14 h-9 rounded-lg border surface px-1.5 text-center text-xs sm:text-sm font-semibold" />
               <span class="text-muted">/ <span id="pdf-page-count">1</span></span>
             </div>
-            <button id="pdf-next" type="button" aria-label="Next page" class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border elevated px-2.5 text-sm font-medium cursor-pointer disabled:opacity-40">
-              &rarr;
+            <button id="pdf-next" type="button" aria-label="Next page" title="Next page (Right Arrow)" class="inline-flex size-9 sm:size-10 items-center justify-center rounded-lg border surface hover:opacity-80 cursor-pointer disabled:opacity-35 transition">
+              <svg class="size-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
             </button>
           </div>
 
           <div class="flex items-center gap-1.5 tabular-nums">
-            <span id="pdf-resume-badge" hidden class="hidden sm:inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium btn-accent"></span>
-            <button id="pdf-zoom-out" type="button" aria-label="Zoom out" class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border elevated px-2.5 text-sm font-medium cursor-pointer">&minus;</button>
-            <span id="pdf-zoom-label" class="text-xs font-medium w-12 text-center">Fit</span>
-            <button id="pdf-zoom-in" type="button" aria-label="Zoom in" class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border elevated px-2.5 text-sm font-medium cursor-pointer">+</button>
-            <button id="pdf-zoom-fit" type="button" class="inline-flex min-h-10 items-center justify-center rounded-lg border elevated px-2.5 text-xs font-medium cursor-pointer">Fit</button>
-            <button id="pdf-fullscreen" type="button" class="inline-flex min-h-10 items-center justify-center rounded-lg border elevated px-2.5 text-xs font-medium cursor-pointer">Fullscreen</button>
+            <span id="pdf-resume-badge" hidden class="hidden md:inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium btn-accent"></span>
+            <div class="inline-flex items-center rounded-lg border surface p-0.5">
+              <button id="pdf-zoom-out" type="button" aria-label="Zoom out" title="Zoom out" class="inline-flex size-8 items-center justify-center rounded-md hover:opacity-75 cursor-pointer text-sm font-semibold">&minus;</button>
+              <span id="pdf-zoom-label" class="text-xs font-medium w-11 text-center">Fit</span>
+              <button id="pdf-zoom-in" type="button" aria-label="Zoom in" title="Zoom in" class="inline-flex size-8 items-center justify-center rounded-md hover:opacity-75 cursor-pointer text-sm font-semibold">+</button>
+            </div>
+            <button id="pdf-zoom-fit" type="button" title="Fit to width" class="inline-flex h-9 items-center justify-center rounded-lg border surface px-2.5 text-xs font-medium hover:opacity-80 cursor-pointer">Fit</button>
+            <button id="pdf-night-toggle" type="button" aria-pressed="false" title="Invert PDF pages for dark reading" class="inline-flex h-9 items-center gap-1 rounded-lg border surface px-2.5 text-xs font-medium hover:opacity-80 cursor-pointer">
+              <span>Paper</span>
+            </button>
+            <button id="pdf-fullscreen" type="button" aria-label="Toggle fullscreen" title="Fullscreen" class="inline-flex size-9 items-center justify-center rounded-lg border surface hover:opacity-80 cursor-pointer">
+              <svg class="size-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" /></svg>
+            </button>
           </div>
         </div>
 
-        <div id="pdf-canvas-wrap" class="relative flex-1 overflow-auto rounded-xl border surface p-2 sm:p-4 flex justify-center items-start min-h-[65dvh]">
-          <canvas id="pdf-canvas" class="block max-w-full shadow-md rounded"></canvas>
-          <div id="pdf-loading" hidden class="absolute inset-0 flex items-center justify-center text-sm font-medium text-muted bg-black/10 backdrop-blur-[1px]">
+        <div id="pdf-canvas-wrap" class="pdf-stage relative flex-1 overflow-auto p-3 sm:p-6 flex justify-center items-start min-h-[68dvh]">
+          <canvas id="pdf-canvas" class="block max-w-full rounded-lg"></canvas>
+          <div id="pdf-loading" hidden class="absolute inset-0 flex items-center justify-center text-sm font-medium text-muted bg-black/15 backdrop-blur-[2px]">
             Rendering PDF...
           </div>
         </div>

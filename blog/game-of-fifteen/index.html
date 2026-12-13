@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <meta charset="UTF-8">
+  <meta http-equiv="x-ua-compatible" content="ie=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("color-scheme");
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = stored || "light dark";
+        var resolved = stored || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", resolved);
+      } catch (e) {
+        var fallback = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", fallback);
+      }
+    })();
+  </script>
+  <meta name="generator" content="Zola v0.23.5">
+
+  
+  
+    <meta name="description" content="A playable online game. Not every possible starting position is solvable, so we have to take special care.">
+  
+
+
+  <title>
+    
+      
+  
+  
+    The Game of Fifteen | Zolarwind
+  
+
+    
+  </title>
+  
+  
+    <link rel="canonical" href="https://nemokaul.github.io/bk/blog/game-of-fifteen/" />
+  
+
+  <link rel="stylesheet" href="https://nemokaul.github.io/bk/css/generated.css">
+  
+  
+  
+<link rel="stylesheet" id="code-highlighting-light" href="https://nemokaul.github.io/bk/giallo-light.css" integrity="sha384-NCxgUyJl+Vh1Zv9FUMaF7LoXHCKkLmO0poFbxdjc6+QnetQdvJih6YBZtOjVj/oj">
+<link rel="stylesheet" id="code-highlighting-dark" href="https://nemokaul.github.io/bk/giallo-dark.css" integrity="sha384-wBRtfVoniCE66QxHWGQ5FfeY2FVH6BfaeZ3HI/2foTW0BdomliX8zJCXaUF3AR+v" disabled>
+
+
+  
+    <link rel="icon" href="https://nemokaul.github.io/bk/img/yin-yang.svg" />
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://nemokaul.github.io/bk/atom.xml" />
+  
+
+  <script defer src="https://nemokaul.github.io/bk/js/zolarwind/logic.js" integrity="sha384-rjb+cMiGZt81TzUXn8y/xCCvRHaTyAdXKYXmpJPIPWeZtNT3AuG4FF9+khTTsMiP"></script>
+  
+  
+</head>
+<body class="min-h-dvh flex flex-col antialiased selection:bg-primary-700 selection:text-neutral-50">
+  <a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-50 focus:rounded-md focus:bg-primary-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-neutral-50 focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-primary-400">
+    Skip to main content
+  </a>
+  
+
+  
+
+
+<header class="sticky top-0 w-full z-20 bg-neutral-950/90 backdrop-blur-md border-b border-neutral-800">
+  <div id="reading-progress" aria-hidden="true" class="h-0.5 w-0 bg-primary-500 transition-[width] duration-75"></div>
+  <nav aria-label="Primary" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16 gap-3">
+      <div class="flex items-center gap-6 min-w-0">
+        <a
+          href="https://nemokaul.github.io/bk"
+          aria-label="Go to homepage"
+          class="flex items-center gap-2.5 shrink-0 rounded-md px-1.5 py-1 text-neutral-100 hover:text-primary-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 transition"
+        >
+          <span class="h-7 w-7 text-primary-500 fill-current" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor">
+              <path d="M3 12L5 10M5 10L12 3L19 10M5 10V20C5 20.5523 5.44772 21 6 21H9M19 10L21 12M19 10V20C19 20.5523 18.5523 21 18 21H15M9 21C9.55228 21 10 20.5523 10 20V16C10 15.4477 10.4477 15 11 15H13C13.5523 15 14 15.4477 14 16V20C14 20.5523 14.4477 21 15 21M9 21H15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="font-bold tracking-tight text-base truncate">Zolarwind</span>
+        </a>
+
+        <ul class="hidden md:flex items-center gap-1 list-none m-0 p-0">
+          <li>
+            <a
+              href="https://nemokaul.github.io/bk/blog"
+              
+              class="px-3 py-2 rounded-md text-sm font-medium text-neutral-200 hover:text-neutral-50 hover:bg-neutral-800 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400 aria-[current=page]:font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 transition"
+            >Blog</a>
+          </li>
+          <li>
+            <a
+              href="https://nemokaul.github.io/bk/pages/explore"
+              
+              class="px-3 py-2 rounded-md text-sm font-medium text-neutral-200 hover:text-neutral-50 hover:bg-neutral-800 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400 aria-[current=page]:font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 transition"
+            >Explore</a>
+          </li>
+          
+            
+              <li>
+                <a
+                  href="https://nemokaul.github.io/bk/pages/imprint"
+                  
+                  class="px-3 py-2 rounded-md text-sm font-medium text-neutral-200 hover:text-neutral-50 hover:bg-neutral-800 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400 aria-[current=page]:font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 transition"
+                  title="Imprint"
+                >Imprint</a>
+              </li>
+            
+              <li>
+                <a
+                  href="https://nemokaul.github.io/bk/pages/about"
+                  
+                  class="px-3 py-2 rounded-md text-sm font-medium text-neutral-200 hover:text-neutral-50 hover:bg-neutral-800 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400 aria-[current=page]:font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 transition"
+                  title="About"
+                >About</a>
+              </li>
+            
+          
+        </ul>
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0">
+        
+          <a
+            href="https://nemokaul.github.io/bk/pages/search"
+            aria-label="Search"
+            title="Search (/)"
+            
+            class="flex size-11 items-center justify-center rounded-full text-neutral-200 hover:text-neutral-50 hover:bg-neutral-800 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 transition"
+          >
+            <svg class="h-5 w-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+            </svg>
+          </a>
+        
+        
+  <button
+    id="theme-toggle"
+    type="button"
+    aria-label="Toggle dark/light mode"
+    title="Toggle dark/light mode"
+    class="flex size-11 items-center justify-center cursor-pointer rounded-full text-neutral-200 hover:text-neutral-50 hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 transition ease-in-out duration-200"
+  >
+    <span class="theme-icon-sun w-5 h-5" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"></path></svg>
+    </span>
+    <span class="theme-icon-moon w-5 h-5" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"></path></svg>
+    </span>
+  </button>
+
+
+        <button
+          id="drawer-open"
+          type="button"
+          aria-label="Menu"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          class="md:hidden inline-flex size-11 items-center justify-center rounded-md text-neutral-200 hover:bg-neutral-800 hover:text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 cursor-pointer transition"
+        >
+          <svg class="h-6 w-6" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<dialog class="Drawer" id="mobile-drawer" aria-label="Navigation drawer">
+  <div class="Drawer-scroller">
+    <nav class="Drawer-sheet bg-neutral-950 text-neutral-100 border-e border-neutral-800 p-4" aria-label="Mobile navigation">
+      <div class="flex items-center justify-between pb-4 border-b border-neutral-800">
+        <span class="font-bold text-base text-neutral-100">Zolarwind</span>
+        <button
+          id="drawer-close"
+          type="button"
+          aria-label="Close menu"
+          autofocus
+          class="inline-flex size-11 items-center justify-center rounded-md text-neutral-300 hover:bg-neutral-800 hover:text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 cursor-pointer"
+        >
+          <svg class="h-6 w-6" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <ul class="mt-4 flex flex-col gap-1 list-none p-0 m-0">
+        <li>
+          <a href="https://nemokaul.github.io/bk"  class="flex items-center min-h-11 px-3 py-2 rounded-md text-base font-medium text-neutral-200 hover:bg-neutral-800 hover:text-neutral-50 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400">Home</a>
+        </li>
+        <li>
+          <a href="https://nemokaul.github.io/bk/blog"  class="flex items-center min-h-11 px-3 py-2 rounded-md text-base font-medium text-neutral-200 hover:bg-neutral-800 hover:text-neutral-50 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400">Blog</a>
+        </li>
+        <li>
+          <a href="https://nemokaul.github.io/bk/pages/explore"  class="flex items-center min-h-11 px-3 py-2 rounded-md text-base font-medium text-neutral-200 hover:bg-neutral-800 hover:text-neutral-50 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400">Explore Content</a>
+        </li>
+        
+          
+            <li>
+              <a href="https://nemokaul.github.io/bk/pages/imprint"  class="flex items-center min-h-11 px-3 py-2 rounded-md text-base font-medium text-neutral-200 hover:bg-neutral-800 hover:text-neutral-50 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400">Imprint</a>
+            </li>
+          
+            <li>
+              <a href="https://nemokaul.github.io/bk/pages/about"  class="flex items-center min-h-11 px-3 py-2 rounded-md text-base font-medium text-neutral-200 hover:bg-neutral-800 hover:text-neutral-50 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400">About</a>
+            </li>
+          
+        
+        
+          <li>
+            <a href="https://nemokaul.github.io/bk/pages/search"  class="flex items-center min-h-11 px-3 py-2 rounded-md text-base font-medium text-neutral-200 hover:bg-neutral-800 hover:text-neutral-50 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400">Search</a>
+          </li>
+        
+        <li>
+          <a href="https://nemokaul.github.io/bk/tags"  class="flex items-center min-h-11 px-3 py-2 rounded-md text-base font-medium text-neutral-200 hover:bg-neutral-800 hover:text-neutral-50 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400">Tags</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</dialog>
+
+  <main id="content" class="flex-1">
+    
+
+
+
+
+  
+
+
+  <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
+    <article
+      class="prose"
+      data-clipboard-copy="Copy to clipboard"
+      data-clipboard-copied="Copied to clipboard"
+      data-clipboard-error="Error copying to clipboard"
+    >
+      <div class="h-48 rounded-md">
+        <img class="block h-48 w-full rounded-md border border-neutral-700 object-cover" src="https://nemokaul.github.io/bk/blog/game-of-fifteen/banner.webp" alt="The Game of Fifteen" fetchpriority="high" loading="eager">
+      </div>
+      <h1>The Game of Fifteen</h1>
+      <div>
+        <div class="flex flex-wrap items-center">
+          <span class="me-2 text-sm">
+            <time datetime="2020-06-11">June 11, 2020</time> &middot;
+            655 words &middot;
+            3 minutes reading time
+          </span>
+          
+  
+    
+    <ul class="tags-list text-sm leading-5 font-medium text-primary-600 flex flex-wrap gap-2 m-0 p-0 list-none" aria-label="tag">
+      
+        <li class="badge badge-primary">
+          <a href="https://nemokaul.github.io/bk/tags/javascript/">javascript</a>
+        </li>
+      
+    </ul>
+  
+
+
+        </div>
+      </div>
+      
+      <div>
+        <p>The Game of Fifteen is a sliding puzzle that consists of a square with tiles numbered from 1 to 15 in random order with one tile missing.
+To solve the puzzle, you must place the tiles in order by moving tiles to the empty space.</p>
+<h2 id="how-to-play">How to play</h2>
+<p>Play the game online by clicking/tapping on the tile you want to move.
+Only tiles neighboring the empty space can be moved.
+Once you solve the puzzle, the tiles will not move anymore.
+Just play a new game by clicking the button.
+I can guarantee you that every game presented here is solvable.
+Read below for an explanation.</p>
+<p>Hint: if your browser doesn't display the board correctly, try clearing your browser cache and try again.</p>
+<div id="board">
+    <div class="m-4 grid grid-flow-row grid-cols-4 grid-rows-4 h-64 w-64 gap-1">
+        <div id="f0"  class=""></div>
+        <div id="f1"  class=""></div>
+        <div id="f2"  class=""></div>
+        <div id="f3"  class=""></div>
+        <div id="f4"  class=""></div>
+        <div id="f5"  class=""></div>
+        <div id="f6"  class=""></div>
+        <div id="f7"  class=""></div>
+        <div id="f8"  class=""></div>
+        <div id="f9"  class=""></div>
+        <div id="f10" class=""></div>
+        <div id="f11" class=""></div>
+        <div id="f12" class=""></div>
+        <div id="f13" class=""></div>
+        <div id="f14" class=""></div>
+        <div id="f15" class=""></div>
+    </div>
+</div>
+<div class="mt-4">
+    <button id="playButton" class="py-2 px-4 border border-transparent text-sm leading-5 font-medium rounded-md text-neutral-950 bg-primary-300 shadow-sm hover:bg-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-neutral-950 active:bg-primary-600 transition duration-150 ease-in-out">
+        new game
+    </button>
+</div>
+<h2 id="parity-of-a-permutation">Parity of a permutation</h2>
+<p>For the Game of Fifteen, a permutation of the numbers 1 to 15 is a state of the game if read line by line - like a book.
+Some smart people have figured out, that an even parity (is dividable by 2, like 42) is an invariant of a solvable permutation of the Game of Fifteen.
+In computer science, an invariant is a condition that is always true, i.e. doesn't change for a section of code.</p>
+<p>The parity of a permutation is simply the number of inversions.
+An inversion happens when an element with a lower index has a higher value than a value at a higher index.</p>
+<p>Examples:</p>
+<ul>
+<li><code>1, 2, 3</code> has no inversions, all elements are in order</li>
+<li><code>2, 3, 1</code> has two inversions, because <code>2</code> is greater than <code>1</code> and <code>3</code> is greater than <code>1</code></li>
+<li><code>1, 3, 2</code> has only one inversion, <code>3</code> is greater than <code>2</code></li>
+</ul>
+<p>There are about 1.3 Trillion (Billion for us people in Central Europe) possible permutations of the numbers 1 to 15.
+Only half of them have an even parity.
+When we calculate a random permutation for the start of a game, it then makes sense to filter out all the permutations with an odd parity.
+Because we do not want to present an unsolvable game.</p>
+<p>Here is a fragment of source code that calculates the parity and checks if it's even for the examples from above.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="javascript"><span class="giallo-l"><span class="z-l-5 z-d-4 z-d-i">//</span><span class="z-l-5 z-d-4 z-d-i"> for (let i = 0; i &lt; limit; i += 1) {...} vs</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-4 z-d-i">//</span><span class="z-l-5 z-d-4 z-d-i"> range0(limit).forEach((i) =&gt; {...})</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-17">const</span><span class="z-l-7 z-d-18"> range0</span><span class="z-l-9 z-d-16"> =</span><span> (</span><span class="z-l-8 z-d-11">limit</span><span>)</span><span class="z-l-9 z-d-17"> =&gt;</span><span> [</span><span class="z-l-9 z-d-16">...</span><span class="z-l-7 z-d-18">Array</span><span>(</span><span>limit</span><span>)</span><span class="z-d-16">.</span><span class="z-l-7 z-d-18">keys</span><span>(</span><span>)</span><span>]</span><span class="z-d-9">;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-9 z-d-17">const</span><span class="z-l-7 z-d-18"> isEvenPermutation</span><span class="z-l-9 z-d-16"> =</span><span> (</span><span class="z-l-8 z-d-11">p</span><span>)</span><span class="z-l-9 z-d-17"> =&gt;</span><span class="z-l-7 z-d-18"> parity</span><span>(</span><span>p</span><span>)</span><span class="z-l-9 z-d-16"> %</span><span class="z-l-1 z-d-11"> 2</span><span class="z-l-9 z-d-16"> ===</span><span class="z-l-1 z-d-11"> 0</span><span class="z-d-9">;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-9 z-d-17">const</span><span class="z-l-7 z-d-18"> parity</span><span class="z-l-9 z-d-16"> =</span><span> (</span><span class="z-l-8 z-d-11">p</span><span>)</span><span class="z-l-9 z-d-17"> =&gt;</span><span class="z-l-7 z-d-18"> range0</span><span>(</span><span>p</span><span class="z-d-16">.</span><span class="z-l-1">length</span><span>)</span></span>
+<span class="giallo-l"><span class="z-d-16">  .</span><span class="z-l-7 z-d-18">map</span><span>(</span><span>(</span><span class="z-l-8 z-d-11">i</span><span>)</span><span class="z-l-9 z-d-17"> =&gt;</span><span class="z-l-7 z-d-18"> range0</span><span>(</span><span>p</span><span class="z-d-16">.</span><span class="z-l-1">length</span><span>)</span></span>
+<span class="giallo-l"><span class="z-d-16">    .</span><span class="z-l-7 z-d-18">filter</span><span>(</span><span>(</span><span class="z-l-8 z-d-11">j</span><span>)</span><span class="z-l-9 z-d-17"> =&gt;</span><span> i</span><span class="z-l-9 z-d-16"> &lt;</span><span> j</span><span class="z-l-9 z-d-16"> &amp;&amp;</span><span> p</span><span>[</span><span>i</span><span>]</span><span class="z-l-9 z-d-16"> &gt;</span><span> p</span><span>[</span><span>j</span><span>]</span><span>)</span></span>
+<span class="giallo-l"><span class="z-d-16">    .</span><span class="z-l-1">length</span></span>
+<span class="giallo-l"><span>  )</span></span>
+<span class="giallo-l"><span class="z-d-16">  .</span><span class="z-l-7 z-d-18">reduce</span><span>(</span><span>(</span><span class="z-l-8 z-d-11">agg</span><span class="z-d-9">,</span><span class="z-l-8 z-d-11"> v</span><span>)</span><span class="z-l-9 z-d-17"> =&gt;</span><span> agg</span><span class="z-l-9 z-d-16"> +</span><span> v</span><span class="z-d-9">,</span><span class="z-l-1 z-d-11"> 0</span><span>)</span><span class="z-d-9">;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-5 z-d-4 z-d-i">//</span><span class="z-l-5 z-d-4 z-d-i"> true, 0 inversions</span></span>
+<span class="giallo-l"><span>console</span><span class="z-d-16">.</span><span class="z-l-7 z-d-18">log</span><span>(</span><span class="z-l-7 z-d-18">isEvenPermutation</span><span>(</span><span>[</span><span class="z-l-1 z-d-11">1</span><span class="z-d-9">,</span><span class="z-l-1 z-d-11"> 2</span><span class="z-d-9">,</span><span class="z-l-1 z-d-11"> 3</span><span>]</span><span>)</span><span>)</span><span class="z-d-9">;</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-4 z-d-i">//</span><span class="z-l-5 z-d-4 z-d-i"> true, 2 inversions</span></span>
+<span class="giallo-l"><span>console</span><span class="z-d-16">.</span><span class="z-l-7 z-d-18">log</span><span>(</span><span class="z-l-7 z-d-18">isEvenPermutation</span><span>(</span><span>[</span><span class="z-l-1 z-d-11">2</span><span class="z-d-9">,</span><span class="z-l-1 z-d-11"> 3</span><span class="z-d-9">,</span><span class="z-l-1 z-d-11"> 1</span><span>]</span><span>)</span><span>)</span><span class="z-d-9">;</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-4 z-d-i">//</span><span class="z-l-5 z-d-4 z-d-i"> false, 1 inversion</span></span>
+<span class="giallo-l"><span>console</span><span class="z-d-16">.</span><span class="z-l-7 z-d-18">log</span><span>(</span><span class="z-l-7 z-d-18">isEvenPermutation</span><span>(</span><span>[</span><span class="z-l-1 z-d-11">1</span><span class="z-d-9">,</span><span class="z-l-1 z-d-11"> 3</span><span class="z-d-9">,</span><span class="z-l-1 z-d-11"> 2</span><span>]</span><span>)</span><span>)</span><span class="z-d-9">;</span></span></code></pre><h2 id="source-code">Source code</h2>
+<p>I have created this <a rel="external" href="https://gist.github.com/thomasweitzel/3fd3197616f0299a2935972edd68bd4a">GitHub Gist</a> with the complete HTML page including the JavaScript source code.
+It runs in the browser and uses just <a rel="external" href="https://tailwindcss.com">Tailwind CSS</a> for styling and plain ES6-style JavaScript.
+The source code can be used for all square board sizes, not only 4 by 4.
+You have to adjust the boards GUI or dynamically generate it - it's easy.</p>
+<div class="hidden bg-primary-300 bg-primary-500 bg-primary-600 bg-primary-800 bg-primary-950 bg-warn-700 text-neutral-950 text-fail-200 border-primary-700 border-warn-600 border-transparent focus:ring-primary-500 focus:ring-offset-neutral-950"></div>
+<script src="game-of-fifteen.js" integrity="sha384-JxrdBI5c+wPKQv/3jeIZHhvFK5u658hFW/SaEFvVQZkE3Obo6boo+t3mu8dXS/ts"></script>
+
+      </div>
+    </article>
+  </div>
+
+  
+
+  
+
+  <script type="application/ld+json">
+{
+   "@context": "https://schema.org"
+  ,"@type": "BlogPosting"
+  ,"mainEntityOfPage": {
+     "@type": "WebPage"
+    ,"@id": "https://nemokaul.github.io/bk/blog/game-of-fifteen/"
+  }
+  ,"headline": "The Game of Fifteen"
+  ,"datePublished": "2020-06-11"
+  ,"dateModified": "2020-06-11"
+
+  ,"author": [
+    
+      {
+         "@type": "Person"
+        ,"name": "Thomas Weitzel"
+      }
+      
+    
+  ]
+  ,"publisher": {
+     "@type": "Person"
+    ,"name": "Thomas Weitzel"
+  }
+  
+  ,"description": "A playable online game. Not every possible starting position is solvable, so we have to take special care."
+  ,"articleBody": "The Game of Fifteen is a sliding puzzle that consists of a square with tiles numbered from 1 to 15 in random order with one tile missing.\nTo solve the puzzle, you must place the tiles in order by moving tiles to the empty space.\nHow to play\nPlay the game online by clicking/tapping on the tile you want to move.\nOnly tiles neighboring the empty space can be moved.\nOnce you solve the puzzle, the tiles will not move anymore.\nJust play a new game by clicking the button.\nI can guarantee you that every game presented here is solvable.\nRead below for an explanation.\nHint: if your browser doesn't display the board correctly, try clearing your browser cache and try again.\n\n    \n        \n        \n        \n        \n        \n        \n        \n        \n        \n        \n        \n        \n        \n        \n        \n        \n    \n\n\n    \n        new game\n    \n\nParity of a permutation\nFor the Game of Fifteen, a permutation of the numbers 1 to 15 is a state of the game if read line by line - like a book.\nSome smart people have figured out, that an even parity (is dividable by 2, like 42) is an invariant of a solvable permutation of the Game of Fifteen.\nIn computer science, an invariant is a condition that is always true, i.e. doesn't change for a section of code.\nThe parity of a permutation is simply the number of inversions.\nAn inversion happens when an element with a lower index has a higher value than a value at a higher index.\nExamples:\n\n1, 2, 3 has no inversions, all elements are in order\n2, 3, 1 has two inversions, because 2 is greater than 1 and 3 is greater than 1\n1, 3, 2 has only one inversion, 3 is greater than 2\n\nThere are about 1.3 Trillion (Billion for us people in Central Europe) possible permutations of the numbers 1 to 15.\nOnly half of them have an even parity.\nWhen we calculate a random permutation for the start of a game, it then makes sense to filter out all the permutations with an odd parity.\nBecause we do not want to present an unsolvable game.\nHere is a fragment of source code that calculates the parity and checks if it's even for the examples from above.\n// for (let i = 0; i &lt; limit; i += 1) {...} vs\n// range0(limit).forEach((i) =&gt; {...})\nconst range0 = (limit) =&gt; [...Array(limit).keys()];\n\nconst isEvenPermutation = (p) =&gt; parity(p) % 2 === 0;\n\nconst parity = (p) =&gt; range0(p.length)\n  .map((i) =&gt; range0(p.length)\n    .filter((j) =&gt; i &lt; j &amp;&amp; p[i] &gt; p[j])\n    .length\n  )\n  .reduce((agg, v) =&gt; agg + v, 0);\n\n// true, 0 inversions\nconsole.log(isEvenPermutation([1, 2, 3]));\n// true, 2 inversions\nconsole.log(isEvenPermutation([2, 3, 1]));\n// false, 1 inversion\nconsole.log(isEvenPermutation([1, 3, 2]));Source code\nI have created this GitHub Gist with the complete HTML page including the JavaScript source code.\nIt runs in the browser and uses just Tailwind CSS for styling and plain ES6-style JavaScript.\nThe source code can be used for all square board sizes, not only 4 by 4.\nYou have to adjust the boards GUI or dynamically generate it - it's easy.\n\n\n"
+  
+    ,"image": "https://nemokaul.github.io/bk/blog/game-of-fifteen/banner.webp"
+  
+}
+</script>
+
+
+
+  </main>
+  <footer>
+  <!-- Social Media Icons -->
+  
+    <ul class="mt-4 flex justify-center gap-8">
+      
+        
+          <li>
+            <a
+              
+              href="/atom.xml" title="Atom feed"
+              class="text-neutral-500 hover:text-neutral-400">
+              <span class="sr-only">Atom feed</span>
+              <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 32 32"><path d="M5 5v4c9.93 0 18 8.07 18 18h4C27 14.85 17.15 5 5 5zm0 7v4c6.07 0 11 4.93 11 11h4c0-8.28-6.72-15-15-15zm3 9a3 3 0 0 0 0 6 3 3 0 0 0 0-6z"/></svg>
+            </a>
+          </li>
+        
+      
+        
+          <li>
+            <a
+              
+              href="https://github.com/thomasweitzel" title="Github"
+              class="text-neutral-500 hover:text-neutral-400">
+              <span class="sr-only">github</span>
+              <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 1024 1024"><path d="M8 0C3.58 0 0 3.58 0 8C0 11.54 2.29 14.53 5.47 15.59C5.87 15.66 6.02 15.42 6.02 15.21C6.02 15.02 6.01 14.39 6.01 13.72C4 14.09 3.48 13.23 3.32 12.78C3.23 12.55 2.84 11.84 2.5 11.65C2.22 11.5 1.82 11.13 2.49 11.12C3.12 11.11 3.57 11.7 3.72 11.94C4.44 13.15 5.59 12.81 6.05 12.6C6.12 12.08 6.33 11.73 6.56 11.53C4.78 11.33 2.92 10.64 2.92 7.58C2.92 6.71 3.23 5.99 3.74 5.43C3.66 5.23 3.38 4.41 3.82 3.31C3.82 3.31 4.49 3.1 6.02 4.13C6.66 3.95 7.34 3.86 8.02 3.86C8.7 3.86 9.38 3.95 10.02 4.13C11.55 3.09 12.22 3.31 12.22 3.31C12.66 4.41 12.38 5.23 12.3 5.43C12.81 5.99 13.12 6.7 13.12 7.58C13.12 10.65 11.25 11.33 9.47 11.53C9.76 11.78 10.01 12.26 10.01 13.01C10.01 14.08 10 14.94 10 15.21C10 15.42 10.15 15.67 10.55 15.59C13.71 14.53 16 11.53 16 8C16 3.58 12.42 0 8 0Z" transform="scale(64)"/></svg>
+            </a>
+          </li>
+        
+      
+        
+          <li>
+            <a
+              
+                rel="me"
+              
+              href="https://fosstodon.org/@tweitzel" title="Mastodon"
+              class="text-neutral-500 hover:text-neutral-400">
+              <span class="sr-only">mastodon</span>
+              <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 18.656 20"><path d="M18.656 6.566c0-4.339-2.843-5.61-2.843-5.61C14.38.298 11.919.021 9.362 0h-.063c-2.557.021-5.016.298-6.45.956 0 0-2.843 1.272-2.843 5.61 0 .993-.02 2.181.012 3.441.103 4.243.778 8.425 4.7 9.463 1.81.479 3.363.579 4.613.51 2.268-.126 3.54-.809 3.54-.809l-.074-1.646s-1.621.511-3.441.449c-1.804-.062-3.707-.194-4-2.409a4.523 4.523 0 0 1-.04-.621s1.77.433 4.015.536c1.372.063 2.658-.08 3.965-.236 2.506-.299 4.688-1.843 4.962-3.254.434-2.223.398-5.424.398-5.424zm-3.353 5.59h-2.081V7.057c0-1.075-.452-1.62-1.357-1.62-1 0-1.501.647-1.501 1.927v2.791h-2.07V7.364c0-1.28-.5-1.927-1.501-1.927-.905 0-1.357.546-1.357 1.62v5.099H3.355V6.903c0-1.074.273-1.927.823-2.558.566-.631 1.307-.955 2.228-.955 1.065 0 1.872.409 2.405 1.228l.518.869.519-.869c.533-.819 1.34-1.228 2.405-1.228.92 0 1.662.324 2.228.955.549.631.822 1.484.822 2.558z"/></svg>
+            </a>
+          </li>
+        
+      
+    </ul>
+  
+  <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8 text-center">
+    
+      <p class="text-center text-base leading-6">
+        
+          
+          <a href="https://nemokaul.github.io/bk/pages/privacy">Privacy Policy</a>
+        
+           &middot; 
+          <a href="https://nemokaul.github.io/bk/pages/terms">Terms</a>
+        
+      </p>
+    
+    
+    <div class="mt-4">
+      <p class="text-center text-base leading-6 text-neutral-400">
+        Copyright 2026 by Thomas Weitzel
+      </p>
+    </div>
+    
+  </div>
+</footer>
+
+  <button
+    id="back-to-top"
+    type="button"
+    aria-label="Back to top"
+    title="Back to top"
+    hidden
+    class="fixed bottom-5 end-5 z-30 inline-flex size-11 items-center justify-center rounded-full border border-neutral-700 bg-neutral-900/90 text-neutral-100 shadow-lg backdrop-blur-sm transition hover:bg-neutral-800 hover:text-primary-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 cursor-pointer"
+  >
+    <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75 12 8.25l7.5 7.5" />
+    </svg>
+  </button>
+  <div id="resume-toast" role="status" aria-live="polite" hidden class="fixed bottom-5 start-5 z-30 flex items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900/95 px-3.5 py-2 text-xs font-medium text-neutral-100 shadow-lg backdrop-blur-sm">
+    <span id="resume-toast-text"></span>
+    <button id="resume-toast-top" type="button" class="rounded-full bg-primary-800 px-2 py-0.5 text-primary-100 hover:bg-primary-700 cursor-pointer">Top</button>
+    <button id="resume-toast-dismiss" type="button" aria-label="Dismiss" class="rounded-full p-0.5 text-neutral-400 hover:text-neutral-100 cursor-pointer">&times;</button>
+  </div>
+</body>
+</html>

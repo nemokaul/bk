@@ -16,7 +16,7 @@
   <title>Playbooks &amp; Video Library</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="vendor/pdfjs/pdf_viewer.css" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=mxmf7gfh" />
 </head>
 <body class="min-h-dvh flex flex-col antialiased">
   <a href="#viewer-main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-50 focus:rounded-md focus:px-4 focus:py-2 focus:text-sm focus:font-semibold btn-accent">
@@ -189,7 +189,7 @@
         </div>
 
         <!-- Floating Selection Popover (Highlight / Note / Copy) -->
-        <div id="pdf-selection-popover" hidden class="fixed z-40 flex items-center gap-1 rounded-full border surface px-2 py-1 shadow-xl backdrop-blur-md">
+        <div id="pdf-selection-popover" hidden class="fixed z-40 flex items-center gap-1 rounded-full border floating-pill px-2 py-1 shadow-xl backdrop-blur-md">
           <button type="button" data-hl-color="yellow" title="Highlight Yellow" class="size-6 rounded-full bg-yellow-300 border border-black/20 cursor-pointer"></button>
           <button type="button" data-hl-color="green" title="Highlight Green" class="size-6 rounded-full bg-green-300 border border-black/20 cursor-pointer"></button>
           <button type="button" data-hl-color="blue" title="Highlight Blue" class="size-6 rounded-full bg-sky-300 border border-black/20 cursor-pointer"></button>
@@ -200,7 +200,7 @@
         </div>
 
         <!-- Floating Bottom Page Navigator -->
-        <div id="pdf-floating-nav" class="fixed bottom-4 left-1/2 -translate-x-1/2 lg:left-[calc(50%+10rem)] z-30 flex items-center gap-1 rounded-full border surface/95 px-2.5 py-1.5 shadow-xl backdrop-blur-md tabular-nums">
+        <div id="pdf-floating-nav" class="fixed bottom-4 left-1/2 -translate-x-1/2 lg:left-[calc(50%+10rem)] z-30 flex items-center gap-1 rounded-full border floating-pill px-2.5 py-1.5 shadow-xl backdrop-blur-md tabular-nums">
           <button id="pdf-float-prev" type="button" aria-label="Previous page" class="inline-flex size-9 items-center justify-center rounded-full hover:opacity-75 cursor-pointer disabled:opacity-35">
             <svg class="size-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
           </button>
@@ -265,6 +265,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=mxmf7gfh"></script>
 </body>
 </html>

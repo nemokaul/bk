@@ -256,7 +256,7 @@ function buildLibraryMarkup() {
   return `
     <div class="p-3 border-b elevated space-y-2.5">
       <input type="search" value="${searchQuery.replace(/"/g, "&quot;")}" placeholder="Filter playbooks & videos..." class="lib-search w-full min-h-10 rounded-lg border surface px-3 text-sm" />
-      <div class="flex gap-1.5 overflow-x-auto pb-1">${pills}</div>
+      <div class="flex flex-wrap gap-1.5">${pills}</div>
     </div>
     <div class="flex-1 overflow-y-auto">${listHtml}</div>
   `;

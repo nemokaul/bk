@@ -344,17 +344,23 @@ async function loadPdf(pdfInfo) {
     } catch {}
   }
 
-  const task = pdfjsLib.getDocument(pdfInfo.path);
-  pdfDoc = await task.promise;
-  pdfPageCount.textContent = String(pdfDoc.numPages);
-  pdfPageInput.max = String(pdfDoc.numPages);
+  const resolvedUrl = new URL(pdfInfo.path, window.location.href).href;
+  try {
+    const task = pdfjsLib.getDocument({ url: resolvedUrl });
+    pdfDoc = await task.promise;
+    pdfPageCount.textContent = String(pdfDoc.numPages);
+    pdfPageInput.max = String(pdfDoc.numPages);
 
-  const clamped = Math.min(Math.max(1, startPage), pdfDoc.numPages);
-  if (clamped > 1) {
-    pdfResumeBadge.textContent = `Resumed P.${clamped}`;
-    pdfResumeBadge.hidden = false;
+    const clamped = Math.min(Math.max(1, startPage), pdfDoc.numPages);
+    if (clamped > 1) {
+      pdfResumeBadge.textContent = `Resumed P.${clamped}`;
+      pdfResumeBadge.hidden = false;
+    }
+    await renderPdfPage(clamped);
+  } catch (err) {
+    pdfLoading.textContent = `Failed to load PDF: ${err?.message || err}`;
+    pdfLoading.hidden = false;
   }
-  await renderPdfPage(clamped);
 }
 
 // Video Loading & Resume

@@ -1128,8 +1128,8 @@ function buildTtsWordMap() {
   const walker = document.createTreeWalker(pdfTextLayer, NodeFilter.SHOW_TEXT);
   let node;
   while ((node = walker.nextNode())) {
-    const val = node.nodeValue || "";
-    if (!val.trim()) continue;
+    const rawVal = node.nodeValue || "";
+    if (!rawVal.trim()) continue;
 
     // Ignore running headers (top < 6.5%) and footers/page numbers (bottom > 92.5%)
     const parentEl = node.parentElement;
@@ -1143,13 +1143,19 @@ function buildTtsWordMap() {
       }
     }
 
-    if (ttsFullText.length > 0 && !/\s$/.test(ttsFullText) && !/^\s/.test(val)) {
+    // Collapse internal whitespace runs to single spaces so speechSynthesis charIndex never drifts
+    const normalized = rawVal.replace(/\s+/g, " ").trim();
+    if (!normalized) continue;
+
+    if (ttsFullText.length > 0) {
       ttsFullText += " ";
     }
     const globalStart = ttsFullText.length;
-    ttsFullText += val;
+    ttsFullText += normalized;
     ttsSegments.push({
       node,
+      rawLen: rawVal.length,
+      normLen: normalized.length,
       globalStart,
       globalEnd: ttsFullText.length,
     });
@@ -1180,9 +1186,16 @@ function highlightWordRange(globalStart, globalEnd) {
   let firstTopPx = null;
   for (const seg of ttsSegments) {
     if (seg.globalEnd <= globalStart || seg.globalStart >= globalEnd) continue;
-    const localStart = Math.max(0, globalStart - seg.globalStart);
-    const localEnd = Math.min(seg.node.nodeValue.length, globalEnd - seg.globalStart);
-    if (localEnd <= localStart) continue;
+    const normStart = Math.max(0, globalStart - seg.globalStart);
+    const normEnd = Math.min(seg.normLen, globalEnd - seg.globalStart);
+    if (normEnd <= normStart) continue;
+
+    // Map normalized offsets back proportionally to raw DOM text node offsets
+    const rawVal = seg.node.nodeValue || "";
+    const leadTrim = rawVal.length - rawVal.trimStart().length;
+    const scale = seg.normLen > 0 ? (rawVal.trim().length / seg.normLen) : 1;
+    const localStart = Math.min(rawVal.length, leadTrim + Math.floor(normStart * scale));
+    const localEnd = Math.min(rawVal.length, Math.max(localStart + 1, leadTrim + Math.ceil(normEnd * scale)));
 
     const range = document.createRange();
     range.setStart(seg.node, localStart);
@@ -1305,10 +1318,17 @@ function startTtsFromChar(startChar = 0) {
 
     utter.onboundary = (e) => {
       if (ttsUtterance !== utter || ttsState !== "playing") return;
+      if (e.name && e.name !== "word") return;
       if (typeof e.charIndex === "number") {
         ttsReceivedBoundary = true;
         ttsCurrentChar = chunk.start + e.charIndex;
-        highlightWordAtChar(chunk.start + e.charIndex, e.charLength || 0);
+        // Anchor at charIndex and extract up to next whitespace if charLength is missing (e.g. Safari)
+        let len = e.charLength || 0;
+        if (!len) {
+          const rest = chunk.text.slice(e.charIndex).match(/^\S+/);
+          len = rest ? rest[0].length : 0;
+        }
+        highlightWordAtChar(chunk.start + e.charIndex, len);
       }
     };
 

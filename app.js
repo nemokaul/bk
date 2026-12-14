@@ -876,15 +876,34 @@ function captureSelectionInPdf() {
   const bound = range.getBoundingClientRect();
   if (pdfSelectionPopover) {
     pdfSelectionPopover.hidden = false;
-    const top = Math.max(8, bound.top - 44);
-    const left = Math.min(window.innerWidth - 240, Math.max(8, bound.left));
-    pdfSelectionPopover.style.top = `${top}px`;
-    pdfSelectionPopover.style.left = `${left}px`;
+    const isTouchOrNarrow = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 640;
+    if (isTouchOrNarrow) {
+      // Dock above the bottom floating navigator on mobile so it never collides with the native OS selection menu
+      pdfSelectionPopover.style.top = "auto";
+      pdfSelectionPopover.style.bottom = "4.75rem";
+      pdfSelectionPopover.style.left = "50%";
+      pdfSelectionPopover.style.transform = "translateX(-50%)";
+    } else {
+      pdfSelectionPopover.style.bottom = "auto";
+      pdfSelectionPopover.style.transform = "none";
+      const top = Math.max(8, bound.top - 44);
+      const left = Math.min(window.innerWidth - 260, Math.max(8, bound.left));
+      pdfSelectionPopover.style.top = `${top}px`;
+      pdfSelectionPopover.style.left = `${left}px`;
+    }
   }
 }
 
 document.addEventListener("mouseup", () => setTimeout(captureSelectionInPdf, 10));
-document.addEventListener("touchend", () => setTimeout(captureSelectionInPdf, 60));
+document.addEventListener("touchend", () => setTimeout(captureSelectionInPdf, 120));
+document.addEventListener("selectionchange", () => {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed) {
+    hideSelectionPopover();
+  } else if (window.matchMedia("(pointer: coarse)").matches) {
+    captureSelectionInPdf();
+  }
+});
 
 pdfSelectionPopover?.querySelectorAll("[data-hl-color]").forEach((btn) => {
   btn.addEventListener("click", () => {

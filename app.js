@@ -342,6 +342,7 @@ async function renderPdfPage(num) {
       pdfPageContainer.style.width = `${cssWidth}px`;
       pdfPageContainer.style.height = `${cssHeight}px`;
       pdfPageContainer.style.setProperty("--scale-factor", String(scale));
+      pdfPageContainer.style.setProperty("--total-scale-factor", String(scale));
     }
 
     await page.render({ canvasContext: ctx, viewport }).promise;

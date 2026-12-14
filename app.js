@@ -1210,7 +1210,11 @@ function highlightWordRange(globalStart, globalEnd) {
   }
 }
 
-function highlightWordAtChar(charIdx) {
+function highlightWordAtChar(charIdx, charLen = 0) {
+  if (charLen > 0) {
+    highlightWordRange(charIdx, charIdx + charLen);
+    return;
+  }
   if (!ttsWords.length) return;
   let match = ttsWords.find((w) => charIdx >= w.start && charIdx <= w.end);
   if (!match) {
@@ -1220,6 +1224,23 @@ function highlightWordAtChar(charIdx) {
     highlightWordRange(match.start, match.end);
   }
 }
+
+function splitIntoSentenceChunks(text, baseOffset) {
+  const chunks = [];
+  const re = /[^.!?\n]+(?:[.!?\n]+|$)/g;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const raw = m[0];
+    const leadWs = raw.length - raw.trimStart().length;
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    const start = baseOffset + m.index + leadWs;
+    chunks.push({ text: trimmed, start, end: start + trimmed.length });
+  }
+  return chunks;
+}
+
+let ttsCurrentChar = 0;
 
 function startTtsFromChar(startChar = 0) {
   if (!("speechSynthesis" in window)) {
@@ -1234,7 +1255,8 @@ function startTtsFromChar(startChar = 0) {
 
   buildTtsWordMap();
   const slice = ttsFullText.slice(startChar);
-  if (!slice.trim()) {
+  const chunks = splitIntoSentenceChunks(slice, startChar);
+  if (!chunks.length) {
     if (pdfDoc && pdfPageNum < pdfDoc.numPages) {
       renderPdfPage(pdfPageNum + 1).then(() => startTtsFromChar(0));
     } else {
@@ -1244,73 +1266,69 @@ function startTtsFromChar(startChar = 0) {
   }
 
   const rate = Number(ttsRateSelect?.value || 1) || 1;
-  const utter = new SpeechSynthesisUtterance(slice);
-  utter.rate = rate;
   const voices = window.speechSynthesis.getVoices();
   const selectedVoice = voices.find((v) => v.name === ttsVoiceSelect?.value);
-  if (selectedVoice) utter.voice = selectedVoice;
 
-  ttsUtterance = utter;
-  ttsReceivedBoundary = false;
   ttsState = "playing";
   if (ttsPlayLabel) ttsPlayLabel.textContent = "Pause";
   if (ttsStatus) ttsStatus.textContent = `Reading P.${pdfPageNum}`;
 
-  let fallbackIdx = Math.max(0, ttsWords.findIndex((w) => w.start >= startChar));
-  const scheduleFallback = () => {
-    if (ttsReceivedBoundary || ttsState !== "playing" || fallbackIdx >= ttsWords.length) return;
-    const w = ttsWords[fallbackIdx];
-    highlightWordRange(w.start, w.end);
-    fallbackIdx++;
-    const pauseMs = /[.,;!?]$/.test(w.text) ? 160 : 50;
-    const dur = Math.max(120, ((w.text.length * 52 + pauseMs) / rate));
-    ttsFallbackTimer = setTimeout(scheduleFallback, dur);
-  };
-
-  utter.onstart = () => {
-    if (ttsUtterance !== utter) return;
-    ttsFallbackTimer = setTimeout(() => {
-      if (!ttsReceivedBoundary && ttsState === "playing") {
-        scheduleFallback();
+  let chunkIdx = 0;
+  const speakNextChunk = () => {
+    if (ttsState !== "playing") return;
+    if (chunkIdx >= chunks.length) {
+      clearTtsHighlight();
+      if (pdfDoc && pdfPageNum < pdfDoc.numPages) {
+        renderPdfPage(pdfPageNum + 1).then(() => {
+          if (ttsState === "playing") startTtsFromChar(0);
+        });
+      } else {
+        stopTts();
       }
-    }, 650);
-  };
+      return;
+    }
 
-  utter.onboundary = (e) => {
-    if (ttsUtterance !== utter || ttsState !== "playing") return;
-    if (typeof e.charIndex === "number") {
-      ttsReceivedBoundary = true;
-      if (ttsFallbackTimer) {
-        clearTimeout(ttsFallbackTimer);
-        ttsFallbackTimer = null;
+    const chunk = chunks[chunkIdx];
+    ttsCurrentChar = chunk.start;
+    const utter = new SpeechSynthesisUtterance(chunk.text);
+    utter.rate = rate;
+    if (selectedVoice) utter.voice = selectedVoice;
+
+    ttsUtterance = utter;
+    ttsReceivedBoundary = false;
+
+    utter.onstart = () => {
+      if (ttsUtterance !== utter || ttsState !== "playing") return;
+      // Highlight the current sentence immediately; if onboundary fires, it refines to the exact word
+      highlightWordRange(chunk.start, chunk.end);
+    };
+
+    utter.onboundary = (e) => {
+      if (ttsUtterance !== utter || ttsState !== "playing") return;
+      if (typeof e.charIndex === "number") {
+        ttsReceivedBoundary = true;
+        ttsCurrentChar = chunk.start + e.charIndex;
+        highlightWordAtChar(chunk.start + e.charIndex, e.charLength || 0);
       }
-      highlightWordAtChar(startChar + e.charIndex);
-    }
+    };
+
+    utter.onend = () => {
+      if (ttsUtterance !== utter || ttsState !== "playing") return;
+      chunkIdx++;
+      speakNextChunk();
+    };
+
+    utter.onerror = (e) => {
+      if (e.error === "canceled" || e.error === "interrupted") return;
+      if (ttsUtterance === utter && ttsState === "playing") {
+        stopTts();
+      }
+    };
+
+    window.speechSynthesis.speak(utter);
   };
 
-  utter.onend = () => {
-    if (ttsUtterance !== utter || ttsState !== "playing") return;
-    if (ttsFallbackTimer) {
-      clearTimeout(ttsFallbackTimer);
-      ttsFallbackTimer = null;
-    }
-    clearTtsHighlight();
-    if (pdfDoc && pdfPageNum < pdfDoc.numPages) {
-      renderPdfPage(pdfPageNum + 1).then(() => {
-        if (ttsState === "playing") startTtsFromChar(0);
-      });
-    } else {
-      stopTts();
-    }
-  };
-
-  utter.onerror = () => {
-    if (ttsUtterance === utter && ttsState === "playing") {
-      stopTts();
-    }
-  };
-
-  window.speechSynthesis.speak(utter);
+  speakNextChunk();
 }
 
 pdfTtsToggle?.addEventListener("click", () => {
@@ -1344,12 +1362,12 @@ ttsStopBtn?.addEventListener("click", stopTts);
 
 ttsRateSelect?.addEventListener("change", () => {
   safeStorage.set(`${STORAGE_PREFIX}:tts-rate`, ttsRateSelect.value);
-  if (ttsState === "playing") startTtsFromChar(0);
+  if (ttsState === "playing") startTtsFromChar(ttsCurrentChar);
 });
 
 ttsVoiceSelect?.addEventListener("change", () => {
   safeStorage.set(`${STORAGE_PREFIX}:tts-voice`, ttsVoiceSelect.value);
-  if (ttsState === "playing") startTtsFromChar(0);
+  if (ttsState === "playing") startTtsFromChar(ttsCurrentChar);
 });
 
 pdfSelReadBtn?.addEventListener("click", () => {

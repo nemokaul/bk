@@ -1101,13 +1101,29 @@ function buildTtsWordMap() {
   ttsSegments = [];
   ttsWords = [];
   ttsFullText = "";
-  if (!pdfTextLayer) return;
+  if (!pdfTextLayer || !pdfPageContainer) return;
+
+  const pageRect = pdfPageContainer.getBoundingClientRect();
+  const hasPageRect = pageRect.height > 0;
 
   const walker = document.createTreeWalker(pdfTextLayer, NodeFilter.SHOW_TEXT);
   let node;
   while ((node = walker.nextNode())) {
     const val = node.nodeValue || "";
     if (!val.trim()) continue;
+
+    // Ignore running headers (top < 6.5%) and footers/page numbers (bottom > 92.5%)
+    const parentEl = node.parentElement;
+    if (hasPageRect && parentEl) {
+      const r = parentEl.getBoundingClientRect();
+      if (r.height > 0) {
+        const centerY = (r.top + r.height / 2 - pageRect.top) / pageRect.height;
+        if (centerY < 0.065 || centerY > 0.925) {
+          continue;
+        }
+      }
+    }
+
     if (ttsFullText.length > 0 && !/\s$/.test(ttsFullText) && !/^\s/.test(val)) {
       ttsFullText += " ";
     }
@@ -1125,6 +1141,15 @@ function buildTtsWordMap() {
   while ((m = re.exec(ttsFullText)) !== null) {
     ttsWords.push({ text: m[0], start: m.index, end: m.index + m[0].length });
   }
+}
+
+function getGlobalCharFromDomPoint(targetNode, targetOffset) {
+  for (const seg of ttsSegments) {
+    if (seg.node === targetNode) {
+      return Math.min(seg.globalEnd, seg.globalStart + Math.max(0, targetOffset));
+    }
+  }
+  return 0;
 }
 
 function highlightWordRange(globalStart, globalEnd) {
@@ -1309,17 +1334,36 @@ ttsVoiceSelect?.addEventListener("change", () => {
 });
 
 pdfSelReadBtn?.addEventListener("click", () => {
-  if (!pendingSelection?.text) return;
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed) return;
+  const range = sel.getRangeAt(0);
   if (pdfTtsBar) {
     pdfTtsBar.hidden = false;
     pdfTtsToggle?.setAttribute("aria-expanded", "true");
     pdfTtsToggle?.classList.add("btn-accent");
   }
   buildTtsWordMap();
-  const idx = ttsFullText.indexOf(pendingSelection.text);
-  window.getSelection()?.removeAllRanges();
+  const startChar = getGlobalCharFromDomPoint(range.startContainer, range.startOffset);
+  sel.removeAllRanges();
   hideSelectionPopover();
-  startTtsFromChar(idx >= 0 ? idx : 0);
+  startTtsFromChar(startChar);
+});
+
+// Double-click (or Alt+Click) any word in the PDF text layer to start reading from there
+pdfTextLayer?.addEventListener("dblclick", (e) => {
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount) return;
+  const range = sel.getRangeAt(0);
+  if (pdfTtsBar) {
+    pdfTtsBar.hidden = false;
+    pdfTtsToggle?.setAttribute("aria-expanded", "true");
+    pdfTtsToggle?.classList.add("btn-accent");
+  }
+  buildTtsWordMap();
+  const startChar = getGlobalCharFromDomPoint(range.startContainer, range.startOffset);
+  sel.removeAllRanges();
+  hideSelectionPopover();
+  startTtsFromChar(startChar);
 });
 
 window.addEventListener("pagehide", stopTts);

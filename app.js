@@ -116,7 +116,16 @@ const pdfFindInput = document.getElementById("pdf-find-input");
 const pdfFindResults = document.getElementById("pdf-find-results");
 const pdfSelectionPopover = document.getElementById("pdf-selection-popover");
 const pdfSelNoteBtn = document.getElementById("pdf-sel-note");
+const pdfSelReadBtn = document.getElementById("pdf-sel-read");
 const pdfSelCopyBtn = document.getElementById("pdf-sel-copy");
+const pdfTtsToggle = document.getElementById("pdf-tts-toggle");
+const pdfTtsBar = document.getElementById("pdf-tts-bar");
+const ttsPlayPause = document.getElementById("tts-play-pause");
+const ttsPlayLabel = document.getElementById("tts-play-label");
+const ttsStopBtn = document.getElementById("tts-stop");
+const ttsStatus = document.getElementById("tts-status");
+const ttsRateSelect = document.getElementById("tts-rate");
+const ttsVoiceSelect = document.getElementById("tts-voice");
 const pdfFloatPrev = document.getElementById("pdf-float-prev");
 const pdfFloatNext = document.getElementById("pdf-float-next");
 const pdfFloatPage = document.getElementById("pdf-float-page");
@@ -599,6 +608,9 @@ function updateModeUI() {
   if (activeMode !== "video" && !videoPlayer.paused) {
     videoPlayer.pause();
   }
+  if (activeMode !== "pdf" && typeof stopTts === "function") {
+    stopTts();
+  }
 
   const activeFile = activeMode === "video" ? activeItem?.video : activeItem?.pdf;
   if (activeFile) {
@@ -1029,6 +1041,288 @@ pdfFloatTop?.addEventListener("click", () => {
   pdfCanvasWrap?.scrollTo({ top: 0, behavior: "smooth" });
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
+
+// --- Edge-style Read Aloud (TTS) with live word-by-word highlighting ---
+let ttsState = "stopped"; // "stopped" | "playing" | "paused"
+let ttsUtterance = null;
+let ttsFallbackTimer = null;
+let ttsReceivedBoundary = false;
+let ttsWords = [];
+let ttsSegments = [];
+let ttsFullText = "";
+
+function clearTtsHighlight() {
+  pdfHighlightLayer?.querySelectorAll(".pdf-tts-word").forEach((el) => el.remove());
+}
+
+function stopTts() {
+  ttsState = "stopped";
+  if (ttsFallbackTimer) {
+    clearTimeout(ttsFallbackTimer);
+    ttsFallbackTimer = null;
+  }
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+  ttsUtterance = null;
+  clearTtsHighlight();
+  if (ttsPlayLabel) ttsPlayLabel.textContent = "Play";
+  if (ttsStatus) ttsStatus.textContent = "Ready";
+}
+
+function populateTtsVoices() {
+  if (!ttsVoiceSelect || !("speechSynthesis" in window)) return;
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices.length) return;
+  const savedVoice = safeStorage.get(`${STORAGE_PREFIX}:tts-voice`);
+  ttsVoiceSelect.innerHTML = "";
+  voices.forEach((v, idx) => {
+    const opt = document.createElement("option");
+    opt.value = v.name;
+    opt.textContent = `${v.name} (${v.lang})`;
+    if (savedVoice ? v.name === savedVoice : (v.default || idx === 0)) {
+      opt.selected = true;
+    }
+    ttsVoiceSelect.appendChild(opt);
+  });
+}
+
+if ("speechSynthesis" in window) {
+  populateTtsVoices();
+  window.speechSynthesis.addEventListener("voiceschanged", populateTtsVoices);
+}
+
+const savedTtsRate = safeStorage.get(`${STORAGE_PREFIX}:tts-rate`);
+if (ttsRateSelect && savedTtsRate) {
+  ttsRateSelect.value = savedTtsRate;
+}
+
+function buildTtsWordMap() {
+  ttsSegments = [];
+  ttsWords = [];
+  ttsFullText = "";
+  if (!pdfTextLayer) return;
+
+  const walker = document.createTreeWalker(pdfTextLayer, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    const val = node.nodeValue || "";
+    if (!val.trim()) continue;
+    if (ttsFullText.length > 0 && !/\s$/.test(ttsFullText) && !/^\s/.test(val)) {
+      ttsFullText += " ";
+    }
+    const globalStart = ttsFullText.length;
+    ttsFullText += val;
+    ttsSegments.push({
+      node,
+      globalStart,
+      globalEnd: ttsFullText.length,
+    });
+  }
+
+  const re = /\S+/g;
+  let m;
+  while ((m = re.exec(ttsFullText)) !== null) {
+    ttsWords.push({ text: m[0], start: m.index, end: m.index + m[0].length });
+  }
+}
+
+function highlightWordRange(globalStart, globalEnd) {
+  if (!pdfHighlightLayer || !pdfPageContainer) return;
+  clearTtsHighlight();
+  const pageRect = pdfPageContainer.getBoundingClientRect();
+  if (!pageRect.width || !pageRect.height) return;
+
+  let firstTopPx = null;
+  for (const seg of ttsSegments) {
+    if (seg.globalEnd <= globalStart || seg.globalStart >= globalEnd) continue;
+    const localStart = Math.max(0, globalStart - seg.globalStart);
+    const localEnd = Math.min(seg.node.nodeValue.length, globalEnd - seg.globalStart);
+    if (localEnd <= localStart) continue;
+
+    const range = document.createRange();
+    range.setStart(seg.node, localStart);
+    range.setEnd(seg.node, localEnd);
+    for (const r of range.getClientRects()) {
+      if (r.width < 1 || r.height < 1) continue;
+      if (firstTopPx === null) firstTopPx = r.top;
+      const box = document.createElement("div");
+      box.className = "pdf-tts-word";
+      box.style.left = `${(((r.left - pageRect.left) / pageRect.width) * 100).toFixed(2)}%`;
+      box.style.top = `${(((r.top - pageRect.top) / pageRect.height) * 100).toFixed(2)}%`;
+      box.style.width = `${((r.width / pageRect.width) * 100).toFixed(2)}%`;
+      box.style.height = `${((r.height / pageRect.height) * 100).toFixed(2)}%`;
+      pdfHighlightLayer.appendChild(box);
+    }
+  }
+
+  // Keep spoken word in view inside the PDF scroller
+  if (firstTopPx !== null && pdfCanvasWrap) {
+    const wrapRect = pdfCanvasWrap.getBoundingClientRect();
+    if (firstTopPx < wrapRect.top + 48 || firstTopPx > wrapRect.bottom - 96) {
+      const targetTop = pdfCanvasWrap.scrollTop + (firstTopPx - wrapRect.top) - wrapRect.height * 0.35;
+      pdfCanvasWrap.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+    }
+  }
+}
+
+function highlightWordAtChar(charIdx) {
+  if (!ttsWords.length) return;
+  let match = ttsWords.find((w) => charIdx >= w.start && charIdx <= w.end);
+  if (!match) {
+    match = ttsWords.find((w) => w.start >= charIdx) || ttsWords[ttsWords.length - 1];
+  }
+  if (match) {
+    highlightWordRange(match.start, match.end);
+  }
+}
+
+function startTtsFromChar(startChar = 0) {
+  if (!("speechSynthesis" in window)) {
+    if (ttsStatus) ttsStatus.textContent = "TTS unsupported";
+    return;
+  }
+  window.speechSynthesis.cancel();
+  if (ttsFallbackTimer) {
+    clearTimeout(ttsFallbackTimer);
+    ttsFallbackTimer = null;
+  }
+
+  buildTtsWordMap();
+  const slice = ttsFullText.slice(startChar);
+  if (!slice.trim()) {
+    if (pdfDoc && pdfPageNum < pdfDoc.numPages) {
+      renderPdfPage(pdfPageNum + 1).then(() => startTtsFromChar(0));
+    } else {
+      stopTts();
+    }
+    return;
+  }
+
+  const rate = Number(ttsRateSelect?.value || 1) || 1;
+  const utter = new SpeechSynthesisUtterance(slice);
+  utter.rate = rate;
+  const voices = window.speechSynthesis.getVoices();
+  const selectedVoice = voices.find((v) => v.name === ttsVoiceSelect?.value);
+  if (selectedVoice) utter.voice = selectedVoice;
+
+  ttsUtterance = utter;
+  ttsReceivedBoundary = false;
+  ttsState = "playing";
+  if (ttsPlayLabel) ttsPlayLabel.textContent = "Pause";
+  if (ttsStatus) ttsStatus.textContent = `Reading P.${pdfPageNum}`;
+
+  let fallbackIdx = Math.max(0, ttsWords.findIndex((w) => w.start >= startChar));
+  const scheduleFallback = () => {
+    if (ttsReceivedBoundary || ttsState !== "playing" || fallbackIdx >= ttsWords.length) return;
+    const w = ttsWords[fallbackIdx];
+    highlightWordRange(w.start, w.end);
+    fallbackIdx++;
+    const pauseMs = /[.,;!?]$/.test(w.text) ? 160 : 50;
+    const dur = Math.max(120, ((w.text.length * 52 + pauseMs) / rate));
+    ttsFallbackTimer = setTimeout(scheduleFallback, dur);
+  };
+
+  utter.onstart = () => {
+    if (ttsUtterance !== utter) return;
+    ttsFallbackTimer = setTimeout(() => {
+      if (!ttsReceivedBoundary && ttsState === "playing") {
+        scheduleFallback();
+      }
+    }, 650);
+  };
+
+  utter.onboundary = (e) => {
+    if (ttsUtterance !== utter || ttsState !== "playing") return;
+    if (typeof e.charIndex === "number") {
+      ttsReceivedBoundary = true;
+      if (ttsFallbackTimer) {
+        clearTimeout(ttsFallbackTimer);
+        ttsFallbackTimer = null;
+      }
+      highlightWordAtChar(startChar + e.charIndex);
+    }
+  };
+
+  utter.onend = () => {
+    if (ttsUtterance !== utter || ttsState !== "playing") return;
+    if (ttsFallbackTimer) {
+      clearTimeout(ttsFallbackTimer);
+      ttsFallbackTimer = null;
+    }
+    clearTtsHighlight();
+    if (pdfDoc && pdfPageNum < pdfDoc.numPages) {
+      renderPdfPage(pdfPageNum + 1).then(() => {
+        if (ttsState === "playing") startTtsFromChar(0);
+      });
+    } else {
+      stopTts();
+    }
+  };
+
+  utter.onerror = () => {
+    if (ttsUtterance === utter && ttsState === "playing") {
+      stopTts();
+    }
+  };
+
+  window.speechSynthesis.speak(utter);
+}
+
+pdfTtsToggle?.addEventListener("click", () => {
+  if (!pdfTtsBar) return;
+  const opening = pdfTtsBar.hidden;
+  pdfTtsBar.hidden = !opening;
+  pdfTtsToggle.setAttribute("aria-expanded", opening ? "true" : "false");
+  pdfTtsToggle.classList.toggle("btn-accent", opening);
+  if (!opening) stopTts();
+});
+
+ttsPlayPause?.addEventListener("click", () => {
+  if (!("speechSynthesis" in window)) return;
+  if (ttsState === "stopped") {
+    startTtsFromChar(0);
+  } else if (ttsState === "playing") {
+    window.speechSynthesis.pause();
+    ttsState = "paused";
+    if (ttsFallbackTimer) clearTimeout(ttsFallbackTimer);
+    if (ttsPlayLabel) ttsPlayLabel.textContent = "Resume";
+    if (ttsStatus) ttsStatus.textContent = "Paused";
+  } else if (ttsState === "paused") {
+    window.speechSynthesis.resume();
+    ttsState = "playing";
+    if (ttsPlayLabel) ttsPlayLabel.textContent = "Pause";
+    if (ttsStatus) ttsStatus.textContent = `Reading P.${pdfPageNum}`;
+  }
+});
+
+ttsStopBtn?.addEventListener("click", stopTts);
+
+ttsRateSelect?.addEventListener("change", () => {
+  safeStorage.set(`${STORAGE_PREFIX}:tts-rate`, ttsRateSelect.value);
+  if (ttsState === "playing") startTtsFromChar(0);
+});
+
+ttsVoiceSelect?.addEventListener("change", () => {
+  safeStorage.set(`${STORAGE_PREFIX}:tts-voice`, ttsVoiceSelect.value);
+  if (ttsState === "playing") startTtsFromChar(0);
+});
+
+pdfSelReadBtn?.addEventListener("click", () => {
+  if (!pendingSelection?.text) return;
+  if (pdfTtsBar) {
+    pdfTtsBar.hidden = false;
+    pdfTtsToggle?.setAttribute("aria-expanded", "true");
+    pdfTtsToggle?.classList.add("btn-accent");
+  }
+  buildTtsWordMap();
+  const idx = ttsFullText.indexOf(pendingSelection.text);
+  window.getSelection()?.removeAllRanges();
+  hideSelectionPopover();
+  startTtsFromChar(idx >= 0 ? idx : 0);
+});
+
+window.addEventListener("pagehide", stopTts);
 
 // Bootstrap from manifest.json
 (async () => {
